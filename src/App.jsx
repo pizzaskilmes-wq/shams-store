@@ -78,9 +78,6 @@ const DEFAULT_CONFIG = {
     accentText: '#0e1116'
   },
   products: [
-    // =========================================================================
-    // 4 REMERAS ENLAZADAS CON LAS 4 GORRAS (SHAMS SPORT PACK)
-    // =========================================================================
     {
       id: 'rem-1',
       category: 'remera',
@@ -137,10 +134,6 @@ const DEFAULT_CONFIG = {
       sizes: ['Oversize XL'],
       images: ['/images/rem-sport-black.jpg', '/images/model-08.jpg']
     },
-
-    // =========================================================================
-    // 4 GORRAS ENLAZADAS CON SUS RESPECTIVAS REMERAS
-    // =========================================================================
     {
       id: 'gorra-1',
       category: 'gorra',
@@ -197,10 +190,6 @@ const DEFAULT_CONFIG = {
       sizes: ['Oversize XL'],
       images: ['/images/cap-navy-grey.jpg', '/images/model-01.jpg']
     },
-
-    // =========================================================================
-    // 5 REMERAS DE DISEÑOS EXCLUSIVOS SHAMS NOMSEN
-    // =========================================================================
     {
       id: 'rem-5',
       category: 'remera',
@@ -287,7 +276,6 @@ export default function App() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
 
-  // Auth & CEO states
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [usernameInput, setUsernameInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
@@ -296,11 +284,9 @@ export default function App() {
   const [ceoDrawerOpen, setCeoDrawerOpen] = useState(false);
   const [ceoTab, setCeoTab] = useState('general');
 
-  // 27-second promo popup
   const [showPromoPopup, setShowPromoPopup] = useState(false);
   const popupTriggeredRef = useRef(false);
 
-  // Escuchar cambios en tiempo real desde Firestore para todos los dispositivos
   useEffect(() => {
     const unsubscribe = onSnapshot(
       storeConfigDocRef,
@@ -332,7 +318,6 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Guardar cambios en localStorage y en Firestore cuando edita el CEO
   useEffect(() => {
     try {
       localStorage.setItem('shams_nomsen_config_v2', JSON.stringify(config));
@@ -354,7 +339,6 @@ export default function App() {
     }
   }, [config, isCeo]);
 
-  // Trigger promo popup 27 seconds after entering the store
   useEffect(() => {
     if (!enteredStore || !config.popupEnabled || popupTriggeredRef.current) return;
     const delayMs = (Number(config.popupDelaySeconds) || 27) * 1000;
@@ -470,14 +454,7 @@ export default function App() {
           item.price * item.qty
         ).toLocaleString('es-AR')}`
     );
-    const fullMessage = `${config.whatsappIntroText}
-
-${lines.join(
-      '
-'
-    )}
-
-*TOTAL: $${cartTotal.toLocaleString('es-AR')}*`;
+    const fullMessage = `${config.whatsappIntroText}\n\n${lines.join('\n')}\n\n*TOTAL: $${cartTotal.toLocaleString('es-AR')}*`;
     const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(fullMessage)}`;
     window.open(url, '_blank');
   };
@@ -493,9 +470,6 @@ ${lines.join(
 
   const { colors } = config;
 
-  // =========================================================================
-  // 1. INTRO SCREEN (GAME STYLE) — SHAMS + NOMSEN + LOGO
-  // =========================================================================
   if (!enteredStore && config.introEnabled) {
     return (
       <div className="fixed inset-0 z-50 bg-black text-white flex flex-col items-center justify-center overflow-hidden select-none">
@@ -512,7 +486,6 @@ ${lines.join(
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/65" />
 
-        {/* Scanlines retro game texture */}
         <div
           className="absolute inset-0 pointer-events-none opacity-20"
           style={{
@@ -534,7 +507,6 @@ ${lines.join(
             />
           )}
 
-          {/* SHAMS arriba y Nomsen abajo con la misma tipografía */}
           <div className="mb-8 drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
             <h1 className="text-6xl md:text-8xl font-black tracking-tighter uppercase leading-[0.88]">
               {config.brandName}
@@ -562,15 +534,11 @@ ${lines.join(
     );
   }
 
-  // =========================================================================
-  // 2. MAIN STOREFRONT
-  // =========================================================================
   return (
     <div
       style={{ backgroundColor: colors.bgPrimary, color: colors.textPrimary }}
       className="min-h-screen font-sans selection:bg-white selection:text-black transition-colors duration-300"
     >
-      {/* TOP MOVING MARQUEE BAR */}
       <div
         style={{ backgroundColor: colors.accent, color: colors.accentText }}
         className="w-full overflow-hidden py-1.5 text-[11px] font-black tracking-[0.22em] uppercase border-b border-white/10"
@@ -583,7 +551,6 @@ ${lines.join(
         </div>
       </div>
 
-      {/* HEADER */}
       <header
         style={{ backgroundColor: `${colors.bgPrimary}dd` }}
         className="sticky top-0 z-30 backdrop-blur-md border-b border-white/10 px-4 md:px-10 py-3.5 flex items-center justify-between"
@@ -618,7 +585,6 @@ ${lines.join(
             </button>
           )}
 
-          {/* CEO LOGIN OR PANEL BUTTON */}
           {!isCeo ? (
             <button
               onClick={() => setLoginModalOpen(true)}
@@ -649,7 +615,6 @@ ${lines.join(
             </div>
           )}
 
-          {/* CART BUTTON */}
           <button
             onClick={() => setCartOpen(true)}
             style={{ backgroundColor: colors.accent, color: colors.accentText }}
@@ -662,7 +627,6 @@ ${lines.join(
         </div>
       </header>
 
-      {/* HERO SECTION (VIDEO + SHAMS NOMSEN / DO THE KNOWLEDGE) */}
       <section className="relative w-full h-[78vh] md:h-[85vh] flex items-end overflow-hidden border-b border-white/10">
         {config.heroVideoUrl && (
           <video
@@ -707,7 +671,6 @@ ${lines.join(
         </div>
       </section>
 
-      {/* NUEVO LANZAMIENTO SECTION (9 REMERAS + 4 GORRAS CON IMÁGENES SIN DEFORMACIÓN) */}
       <section
         id="drop-section"
         style={{ backgroundColor: colors.bgSecondary }}
@@ -734,9 +697,7 @@ ${lines.join(
             </div>
           </div>
 
-          {/* FEATURED LARGE CARD + SMALLER DROP ITEMS GRID */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
-            {/* Large Featured Product Card (Left 5 cols) */}
             {featuredProduct && (
               <div
                 onClick={() => openProductModal(featuredProduct)}
@@ -786,7 +747,6 @@ ${lines.join(
               </div>
             )}
 
-            {/* Right 7 cols: First 6 items */}
             <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-4 md:gap-5">
               {config.products.slice(0, 6).map((product) => (
                 <div
@@ -828,7 +788,6 @@ ${lines.join(
             </div>
           </div>
 
-          {/* Remaining items in full-width clean grid (all 13 items accessible) */}
           {config.products.length > 6 && (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">
               {config.products.slice(6).map((product) => (
@@ -873,7 +832,6 @@ ${lines.join(
         </div>
       </section>
 
-      {/* LOOKBOOK VIDEO + DO THE KNOWLEDGE MODEL GALLERY SECTION */}
       <section
         style={{ backgroundColor: colors.bgPrimary }}
         className="py-14 md:py-20 px-4 md:px-10 border-b border-white/10"
@@ -883,7 +841,6 @@ ${lines.join(
             {config.lookbookTitle}
           </h2>
 
-          {/* Editorial Video Banner */}
           {config.lookbookVideoUrl && (
             <div className="relative w-full h-[45vh] md:h-[60vh] overflow-hidden border border-white/15 mb-8">
               <video
@@ -902,7 +859,6 @@ ${lines.join(
             </div>
           )}
 
-          {/* Models Grid — Exact aspect ratio without distortion */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-5">
             {config.lookbookImages.map((imgUrl, idx) => (
               <div
@@ -923,7 +879,6 @@ ${lines.join(
         </div>
       </section>
 
-      {/* FOOTER (SOCIALS & CONTACT) */}
       <footer
         style={{ backgroundColor: colors.bgSecondary }}
         className="py-12 px-4 md:px-10 text-xs font-mono"
@@ -972,9 +927,6 @@ ${lines.join(
         </div>
       </footer>
 
-      {/* ===================================================================== */}
-      {/* PRODUCT DETAIL MODAL (OVERSIZE XL + 100% ALGODON + PAIRED ITEM LINK)  */}
-      {/* ===================================================================== */}
       {selectedProduct && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <div
@@ -989,7 +941,6 @@ ${lines.join(
             </button>
 
             <div className="grid grid-cols-1 md:grid-cols-2">
-              {/* Left: Multi-Image Gallery without cropping/distortion */}
               <div className="relative bg-black flex flex-col justify-between">
                 <div className="relative aspect-[4/5] w-full overflow-hidden flex items-center justify-center bg-black">
                   <img
@@ -1023,7 +974,6 @@ ${lines.join(
                   )}
                 </div>
 
-                {/* Thumbnails */}
                 {selectedProduct.images?.length > 1 && (
                   <div className="flex gap-2 p-3 bg-zinc-950 overflow-x-auto">
                     {selectedProduct.images.map((img, i) => (
@@ -1041,7 +991,6 @@ ${lines.join(
                 )}
               </div>
 
-              {/* Right: Info, Fixed Specs (Oversize XL & 100% Algodon), Paired Set & Add to Cart */}
               <div className="p-6 md:p-8 flex flex-col justify-between">
                 <div>
                   <span className="text-[11px] font-mono uppercase tracking-widest px-2.5 py-1 bg-white/10">
@@ -1061,7 +1010,6 @@ ${lines.join(
                     {selectedProduct.description}
                   </p>
 
-                  {/* Fixed Size & Material Badges */}
                   <div className="mt-6 grid grid-cols-2 gap-3">
                     <div className="p-3 bg-black/35 border border-white/15">
                       <span className="block text-[10px] font-mono uppercase text-white/60">
@@ -1081,7 +1029,6 @@ ${lines.join(
                     </div>
                   </div>
 
-                  {/* Paired Matching Item (Remera <-> Gorra) */}
                   {pairedProduct && (
                     <div className="mt-5 p-3 bg-white/5 border border-white/20 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
@@ -1111,7 +1058,6 @@ ${lines.join(
                     </div>
                   )}
 
-                  {/* Shipping Conditions */}
                   <div className="mt-5 p-3.5 bg-black/30 border border-white/10 flex items-start gap-3">
                     <Truck className="w-5 h-5 shrink-0 mt-0.5 text-emerald-400" />
                     <div className="text-xs leading-relaxed">
@@ -1139,9 +1085,6 @@ ${lines.join(
         </div>
       )}
 
-      {/* ===================================================================== */}
-      {/* SHOPPING CART DRAWER + WHATSAPP CHECKOUT                              */}
-      {/* ===================================================================== */}
       {cartOpen && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex justify-end">
           <div
@@ -1232,9 +1175,6 @@ ${lines.join(
         </div>
       )}
 
-      {/* ===================================================================== */}
-      {/* 27-SECOND PROMOTIONAL POPUP                                           */}
-      {/* ===================================================================== */}
       {showPromoPopup && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
           <div className="relative max-w-md w-full bg-zinc-900 border-2 border-white shadow-[0_0_50px_rgba(0,0,0,0.9)] overflow-hidden">
@@ -1265,9 +1205,6 @@ ${lines.join(
         </div>
       )}
 
-      {/* ===================================================================== */}
-      {/* CEO LOGIN MODAL                                                       */}
-      {/* ===================================================================== */}
       {loginModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="relative w-full max-w-sm bg-zinc-950 border border-white/25 p-7 text-white shadow-2xl">
@@ -1333,9 +1270,6 @@ ${lines.join(
         </div>
       )}
 
-      {/* ===================================================================== */}
-      {/* CEO FULL CUSTOMIZATION DRAWER                                         */}
-      {/* ===================================================================== */}
       {isCeo && ceoDrawerOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex justify-end">
           <div className="w-full max-w-2xl h-full bg-zinc-950 text-white border-l border-white/20 flex flex-col justify-between shadow-2xl">
@@ -1396,7 +1330,6 @@ ${lines.join(
             </div>
 
             <div className="flex-1 overflow-y-auto p-6 space-y-6 text-sm">
-              {/* TAB 1: GENERAL & WHATSAPP */}
               {ceoTab === 'general' && (
                 <div className="space-y-5">
                   <div className="grid grid-cols-2 gap-3">
@@ -1510,7 +1443,6 @@ ${lines.join(
                 </div>
               )}
 
-              {/* TAB 2: INTRO & VIDEOS */}
               {ceoTab === 'videos' && (
                 <div className="space-y-6">
                   <div className="p-4 border border-white/15 bg-white/5 space-y-4">
@@ -1608,7 +1540,6 @@ ${lines.join(
                 </div>
               )}
 
-              {/* TAB 3: PRODUCTS & DROP */}
               {ceoTab === 'products' && (
                 <div className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1787,7 +1718,6 @@ ${lines.join(
                 </div>
               )}
 
-              {/* TAB 4: LOOKBOOK & SOCIALS */}
               {ceoTab === 'lookbook' && (
                 <div className="space-y-5">
                   <div>
@@ -1859,7 +1789,6 @@ ${lines.join(
                 </div>
               )}
 
-              {/* TAB 5: 27-SECOND POPUP */}
               {ceoTab === 'popup' && (
                 <div className="space-y-5">
                   <div className="flex items-center justify-between p-4 bg-white/5 border border-white/15">
@@ -1891,7 +1820,6 @@ ${lines.join(
                 </div>
               )}
 
-              {/* TAB 6: COLORS & BACKGROUNDS */}
               {ceoTab === 'colors' && (
                 <div className="space-y-4">
                   {[
