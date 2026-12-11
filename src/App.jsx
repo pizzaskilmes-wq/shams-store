@@ -1731,6 +1731,56 @@ ${lines.join(
                             />
                           </div>
                         </div>
+
+                        <div className="pt-2 border-t border-white/10">
+                          <label className="block text-[10px] font-mono uppercase text-white/60 mb-2">
+                            Fotos de la prenda (Subir desde celu o PC)
+                          </label>
+                          <div className="flex flex-wrap items-center gap-2">
+                            {(prod.images || []).map((imgSrc, imgIdx) => (
+                              <div key={imgIdx} className="relative group">
+                                <img
+                                  src={imgSrc}
+                                  alt=""
+                                  className="w-14 h-16 object-contain bg-black border border-white/20"
+                                />
+                                <label className="mt-1 block text-[9px] font-mono uppercase text-center bg-white/15 hover:bg-white hover:text-black px-1.5 py-0.5 cursor-pointer transition">
+                                  Cambiar {imgIdx + 1}
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={(e) =>
+                                      handleFileUpload(e.target.files?.[0], (url) => {
+                                        const updated = [...config.products];
+                                        const nextImgs = [...(prod.images || [])];
+                                        nextImgs[imgIdx] = url;
+                                        updated[pIdx] = { ...prod, images: nextImgs };
+                                        setConfig({ ...config, products: updated });
+                                      })
+                                    }
+                                  />
+                                </label>
+                              </div>
+                            ))}
+                            <label className="px-3 py-2 bg-emerald-400 text-black font-bold text-[10px] font-mono uppercase cursor-pointer flex items-center gap-1 hover:bg-emerald-300 transition">
+                              <Upload className="w-3.5 h-3.5" /> + Foto
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) =>
+                                  handleFileUpload(e.target.files?.[0], (url) => {
+                                    const updated = [...config.products];
+                                    const nextImgs = [...(prod.images || []), url];
+                                    updated[pIdx] = { ...prod, images: nextImgs };
+                                    setConfig({ ...config, products: updated });
+                                  })
+                                }
+                              />
+                            </label>
+                          </div>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -1750,6 +1800,36 @@ ${lines.join(
                       onChange={(e) => setConfig({ ...config, lookbookTitle: e.target.value })}
                       className="w-full px-3 py-2 bg-white/5 border border-white/20 text-xs"
                     />
+                  </div>
+
+                  <div className="space-y-3">
+                    <h4 className="font-black text-xs uppercase">Fotos de Modelos (Subir desde celu o PC)</h4>
+                    <div className="grid grid-cols-3 gap-3">
+                      {(config.lookbookImages || []).map((imgUrl, mIdx) => (
+                        <div key={mIdx} className="p-2 bg-white/5 border border-white/15 flex flex-col items-center gap-1.5">
+                          <img
+                            src={imgUrl}
+                            alt={`Modelo ${mIdx + 1}`}
+                            className="w-full h-24 object-contain bg-black"
+                          />
+                          <label className="w-full text-center py-1 bg-white text-black font-bold text-[10px] font-mono uppercase cursor-pointer hover:bg-white/85 transition">
+                            Subir Foto {mIdx + 1}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) =>
+                                handleFileUpload(e.target.files?.[0], (url) => {
+                                  const nextModels = [...(config.lookbookImages || [])];
+                                  nextModels[mIdx] = url;
+                                  setConfig({ ...config, lookbookImages: nextModels });
+                                })
+                              }
+                            />
+                          </label>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                   <div className="pt-4 border-t border-white/15 space-y-3">
                     <h4 className="font-black text-xs uppercase">Redes Sociales & Contacto</h4>
