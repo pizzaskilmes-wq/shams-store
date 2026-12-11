@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { db, storeConfigDocRef, setDoc, onSnapshot } from './firebase';
 import {
   ShoppingBag,
   X,
@@ -23,43 +24,50 @@ import {
   Clock,
   ChevronLeft,
   ChevronRight,
-  RotateCcw
+  RotateCcw,
+  Layers
 } from 'lucide-react';
 
 const DEFAULT_CONFIG = {
   brandName: 'SHAMS',
-  logoUrl: '',
+  brandSecondLine: 'Nomsen',
+  logoUrl: '/images/logo-shams.png',
   whatsappNumber: '5491100000000',
-  whatsappIntroText: 'Hola SHAMS! Quiero finalizar mi pedido del nuevo drop:',
+  whatsappIntroText: 'Hola Shams Nomsen! Quiero finalizar mi pedido del nuevo lanzamiento:',
   introEnabled: true,
   introVideoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-man-walking-in-the-rain-at-night-4341-large.mp4',
   introButtonText: 'COMENZAR',
-  introSubtitle: 'DROP 01 // EDICIÓN LIMITADA',
-  marqueeText: 'ENVÍOS A TODA ARGENTINA  •  NUEVO DROP DISPONIBLE  •  EDICIÓN LIMITADA  •  ENVÍOS A TODA ARGENTINA  •  ',
+  introSubtitle: 'DROP 01 // DO THE KNOWLEDGE',
+  marqueeText: 'SHAMS NOMSEN  •  DO THE KNOWLEDGE  •  ENVÍOS A TODA ARGENTINA  •  EDICIÓN LIMITADA  •  ',
   heroVideoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-urban-fashion-model-posing-in-neon-light-34487-large.mp4',
   heroTag: '[ NUEVO LANZAMIENTO // 2026 ]',
-  heroTitle: 'SHAMS DROP 01™',
-  heroSubtitle: 'PRENDAS PESADAS. CORTES OVERSIZE. DISEÑADO PARA LA CALLE.',
-  collectionTitle: 'NEW COLLECTION',
-  collectionSubtitle: 'DROP LIMITADO — HASTA AGOTAR STOCK',
-  featuredProductId: 'prod-1',
+  heroTitle: 'Shams Nomsen',
+  heroSubtitle: 'Do The Knowledge',
+  collectionTitle: 'Nuevo Lanzamiento',
+  collectionSubtitle: '9 REMERAS & 4 GORRAS — EDICIÓN LIMITADA',
+  featuredProductId: 'rem-1',
   lookbookVideoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-skateboarder-performing-tricks-at-night-4347-large.mp4',
-  lookbookTitle: 'HECHO PARA DURAR // LOOKBOOK',
+  lookbookTitle: 'DO THE KNOWLEDGE',
   lookbookImages: [
-    'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80'
+    '/images/model-01.jpg',
+    '/images/model-02.jpg',
+    '/images/model-03.jpg',
+    '/images/model-04.jpg',
+    '/images/model-05.jpg',
+    '/images/model-06.jpg',
+    '/images/model-07.jpg',
+    '/images/model-08.jpg',
+    '/images/model-09.jpg'
   ],
   popupEnabled: true,
   popupDelaySeconds: 27,
-  popupImageUrl: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=900&q=80',
-  popupFallbackTitle: '30% OFF FLASH DROP',
-  popupFallbackSubtitle: 'Comprando en los próximos 10 minutos con código: SHAMS30',
+  popupImageUrl: '/images/model-02.jpg',
+  popupFallbackTitle: 'DO THE KNOWLEDGE // DROP 01',
+  popupFallbackSubtitle: 'Consultá por combos de Remera + Gorra a juego por WhatsApp.',
   instagramUrl: 'https://instagram.com',
   tiktokUrl: 'https://tiktok.com',
-  contactEmail: 'contacto@shamswear.com',
-  footerTagline: 'SHAMS STREETWEAR ARGENTINA — TODOS LOS DERECHOS RESERVADOS.',
+  contactEmail: 'contacto@shamsnomsen.com',
+  footerTagline: 'SHAMS NOMSEN — DO THE KNOWLEDGE — TODOS LOS DERECHOS RESERVADOS.',
   colors: {
     bgPrimary: '#0e1116',
     bgSecondary: '#181e26',
@@ -70,70 +78,193 @@ const DEFAULT_CONFIG = {
     accentText: '#0e1116'
   },
   products: [
+    // =========================================================================
+    // 4 REMERAS ENLAZADAS CON LAS 4 GORRAS (SHAMS SPORT PACK)
+    // =========================================================================
     {
-      id: 'prod-1',
-      name: 'PUFFER ARTIC 01™',
-      price: 145000,
-      tag: 'DESTACADO',
-      description: 'Campera puffer de alto abrigo con relleno térmico premium, cuello alto protector y calce boxy oversize.',
-      shippingInfo: 'Envío gratis a todo el país vía Correo Argentino / Andreani (3 a 5 días hábiles).',
-      sizes: ['S', 'M', 'L', 'XL'],
-      images: [
-        'https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=900&q=80'
-      ]
+      id: 'rem-1',
+      category: 'remera',
+      pairedWithId: 'gorra-1',
+      name: 'REMERA SHAMS SPORT — RED',
+      price: 45000,
+      tag: 'SET + GORRA',
+      sizeLabel: 'Oversize XL',
+      materialLabel: '100% Algodon',
+      description: 'Remera blanca corte box oversize con estampa central Shams Sport en rojo y negro. Hace juego con la Gorra Shams Sport White/Red.',
+      shippingInfo: 'Envío a toda Argentina vía Correo Argentino / Andreani.',
+      sizes: ['Oversize XL'],
+      images: ['/images/rem-sport-red.jpg', '/images/model-06.jpg']
     },
     {
-      id: 'prod-2',
-      name: 'HOODIE HEAVYWEIGHT 500G',
-      price: 78000,
-      tag: 'NEW',
-      description: 'Buzo canguro en frisa pesada de 500 gramos 100% algodón peinado. Estampa en serigrafía de alta densidad.',
-      shippingInfo: 'Envío a toda Argentina. Despacho dentro de las 24hs hábiles.',
-      sizes: ['S', 'M', 'L', 'XL'],
-      images: [
-        'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1578768079052-aa76e52ff62e?auto=format&fit=crop&w=900&q=80'
-      ]
+      id: 'rem-2',
+      category: 'remera',
+      pairedWithId: 'gorra-2',
+      name: 'REMERA SHAMS SPORT — SKY BLUE',
+      price: 45000,
+      tag: 'SET + GORRA',
+      sizeLabel: 'Oversize XL',
+      materialLabel: '100% Algodon',
+      description: 'Remera blanca corte box oversize con estampa central Shams Sport en celeste y negro. Hace juego con la Gorra Shams Sport Grey/Black.',
+      shippingInfo: 'Envío a toda Argentina vía Correo Argentino / Andreani.',
+      sizes: ['Oversize XL'],
+      images: ['/images/rem-sport-blue.jpg']
     },
     {
-      id: 'prod-3',
-      name: 'TEE BOXY GRAFFITI EDITION',
-      price: 42000,
+      id: 'rem-3',
+      category: 'remera',
+      pairedWithId: 'gorra-3',
+      name: 'REMERA SHAMS SPORT — NAVY & RED',
+      price: 45000,
+      tag: 'SET + GORRA',
+      sizeLabel: 'Oversize XL',
+      materialLabel: '100% Algodon',
+      description: 'Remera blanca corte box oversize con estampa central Shams Sport en azul marino y rojo. Hace juego con la Gorra Shams Sport White/Navy.',
+      shippingInfo: 'Envío a toda Argentina vía Correo Argentino / Andreani.',
+      sizes: ['Oversize XL'],
+      images: ['/images/rem-sport-navyred.jpg', '/images/rem-sport-pair-hang.jpg']
+    },
+    {
+      id: 'rem-4',
+      category: 'remera',
+      pairedWithId: 'gorra-4',
+      name: 'REMERA SHAMS SPORT — BLACKOUT',
+      price: 45000,
+      tag: 'SET + GORRA',
+      sizeLabel: 'Oversize XL',
+      materialLabel: '100% Algodon',
+      description: 'Remera blanca corte box oversize con estampa central Shams Sport en negro/gris. Hace juego con la Gorra Shams Sport Navy/Grey.',
+      shippingInfo: 'Envío a toda Argentina vía Correo Argentino / Andreani.',
+      sizes: ['Oversize XL'],
+      images: ['/images/rem-sport-black.jpg', '/images/model-08.jpg']
+    },
+
+    // =========================================================================
+    // 4 GORRAS ENLAZADAS CON SUS RESPECTIVAS REMERAS
+    // =========================================================================
+    {
+      id: 'gorra-1',
+      category: 'gorra',
+      pairedWithId: 'rem-1',
+      name: 'GORRA SHAMS SPORT — WHITE / RED',
+      price: 35000,
+      tag: 'GORRA • SET',
+      sizeLabel: 'Oversize XL',
+      materialLabel: '100% Algodon',
+      description: 'Gorra panelada blanca con visera y detalles en rojo, bordado frontal Shams Sport y detalle trasero SN. Diseño a juego con Remera Shams Sport Red.',
+      shippingInfo: 'Envío a toda Argentina vía Correo Argentino / Andreani.',
+      sizes: ['Oversize XL'],
+      images: ['/images/cap-white-red-front.jpg', '/images/cap-white-red-back.jpg', '/images/model-07.jpg']
+    },
+    {
+      id: 'gorra-2',
+      category: 'gorra',
+      pairedWithId: 'rem-2',
+      name: 'GORRA SHAMS SPORT — GREY / BLACK',
+      price: 35000,
+      tag: 'GORRA • SET',
+      sizeLabel: 'Oversize XL',
+      materialLabel: '100% Algodon',
+      description: 'Gorra panelada gris y negra con vivo blanco y bordado frontal Shams Sport en celeste. Diseño a juego con Remera Shams Sport Sky Blue.',
+      shippingInfo: 'Envío a toda Argentina vía Correo Argentino / Andreani.',
+      sizes: ['Oversize XL'],
+      images: ['/images/cap-grey-black.jpg', '/images/model-05.jpg']
+    },
+    {
+      id: 'gorra-3',
+      category: 'gorra',
+      pairedWithId: 'rem-3',
+      name: 'GORRA SHAMS SPORT — WHITE / NAVY',
+      price: 35000,
+      tag: 'GORRA • SET',
+      sizeLabel: 'Oversize XL',
+      materialLabel: '100% Algodon',
+      description: 'Gorra panelada blanca con vivos rojos y paneles en azul marino, bordado frontal Shams Sport. Diseño a juego con Remera Shams Sport Navy & Red.',
+      shippingInfo: 'Envío a toda Argentina vía Correo Argentino / Andreani.',
+      sizes: ['Oversize XL'],
+      images: ['/images/cap-white-navy-front.jpg', '/images/cap-white-navy-side.jpg']
+    },
+    {
+      id: 'gorra-4',
+      category: 'gorra',
+      pairedWithId: 'rem-4',
+      name: 'GORRA SHAMS SPORT — NAVY / GREY',
+      price: 35000,
+      tag: 'GORRA • SET',
+      sizeLabel: 'Oversize XL',
+      materialLabel: '100% Algodon',
+      description: 'Gorra panelada azul marino y gris con vivo reflectivo y bordado trasero SN. Diseño a juego con Remera Shams Sport Blackout.',
+      shippingInfo: 'Envío a toda Argentina vía Correo Argentino / Andreani.',
+      sizes: ['Oversize XL'],
+      images: ['/images/cap-navy-grey.jpg', '/images/model-01.jpg']
+    },
+
+    // =========================================================================
+    // 5 REMERAS DE DISEÑOS EXCLUSIVOS SHAMS NOMSEN
+    // =========================================================================
+    {
+      id: 'rem-5',
+      category: 'remera',
+      name: 'REMERA SHAMS GRAFFITI WALL — BLACK',
+      price: 48000,
       tag: 'LIMITED',
-      description: 'Remera corte boxy fit con hombros caídos y cuello ribb ancho. Algodón jersey 24/1 pesado.',
-      shippingInfo: 'Envío a todo el país. Retiro sin cargo en punto de entrega.',
-      sizes: ['S', 'M', 'L', 'XL'],
-      images: [
-        'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=80'
-      ]
+      sizeLabel: 'Oversize XL',
+      materialLabel: '100% Algodon',
+      description: 'Remera negra oversize con estampa full color estilo graffiti mural SHAMS NOMSEN en espalda.',
+      shippingInfo: 'Envío a toda Argentina vía Correo Argentino / Andreani.',
+      sizes: ['Oversize XL'],
+      images: ['/images/rem-black-graffiti.jpg', '/images/rem-black-graffiti-hang.jpg', '/images/model-02.jpg']
     },
     {
-      id: 'prod-4',
-      name: 'CARGO PARACHUTE PANTS',
-      price: 92000,
-      tag: 'DROP 01',
-      description: 'Pantalón cargo técnico con bolsillos laterales con fuelle, ajustes en botamanga y cintura regulable.',
-      shippingInfo: 'Envío gratis a toda Argentina.',
-      sizes: ['38', '40', '42', '44'],
-      images: [
-        'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=80'
-      ]
+      id: 'rem-6',
+      category: 'remera',
+      name: 'REMERA THE WORD IS BOND — BLACK',
+      price: 46000,
+      tag: 'DO THE KNOWLEDGE',
+      sizeLabel: 'Oversize XL',
+      materialLabel: '100% Algodon',
+      description: 'Remera negra oversize con caligrafía blanca "The Word Is Bond • Never Broke • Nomsen".',
+      shippingInfo: 'Envío a toda Argentina vía Correo Argentino / Andreani.',
+      sizes: ['Oversize XL'],
+      images: ['/images/rem-black-wordisbond.jpg', '/images/rem-black-wordisbond-hang.jpg']
     },
     {
-      id: 'prod-5',
-      name: 'ZIP HOODIE WASHED BLACK',
-      price: 84000,
+      id: 'rem-7',
+      category: 'remera',
+      name: 'REMERA SHAMS CHROME TAG — BLACK',
+      price: 46000,
       tag: 'NEW',
-      description: 'Campera con cierre metálico YKK, lavado ácido artesanal y capucha doble forrada.',
-      shippingInfo: 'Envíos a todo el país con seguimiento.',
-      sizes: ['S', 'M', 'L', 'XL'],
-      images: [
-        'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=900&q=80'
-      ]
+      sizeLabel: 'Oversize XL',
+      materialLabel: '100% Algodon',
+      description: 'Remera negra oversize con tag central SHAMS estilo cromado en el pecho.',
+      shippingInfo: 'Envío a toda Argentina vía Correo Argentino / Andreani.',
+      sizes: ['Oversize XL'],
+      images: ['/images/rem-black-tag.jpg', '/images/rem-tag-pair-hang.jpg']
+    },
+    {
+      id: 'rem-8',
+      category: 'remera',
+      name: 'REMERA SHAMS HOOPS THROW-UP — WHITE',
+      price: 48000,
+      tag: 'LIMITED',
+      sizeLabel: 'Oversize XL',
+      materialLabel: '100% Algodon',
+      description: 'Remera blanca oversize con throw-up naranja y violeta SHAMS NOMSEN y balón de basket.',
+      shippingInfo: 'Envío a toda Argentina vía Correo Argentino / Andreani.',
+      sizes: ['Oversize XL'],
+      images: ['/images/rem-white-hoops.jpg', '/images/rem-white-hoops-hang.jpg', '/images/model-09.jpg']
+    },
+    {
+      id: 'rem-9',
+      category: 'remera',
+      name: 'REMERA MONOGRAM SN TOWER — BLACK',
+      price: 45000,
+      tag: 'SIGNATURE',
+      sizeLabel: 'Oversize XL',
+      materialLabel: '100% Algodon',
+      description: 'Remera negra oversize con monograma arquitectónico SN en el pecho.',
+      shippingInfo: 'Envío a toda Argentina vía Correo Argentino / Andreani.',
+      sizes: ['Oversize XL'],
+      images: ['/images/rem-black-monogram-hang.jpg', '/images/model-03.jpg', '/images/model-04.jpg']
     }
   ]
 };
@@ -141,18 +272,19 @@ const DEFAULT_CONFIG = {
 export default function App() {
   const [config, setConfig] = useState(() => {
     try {
-      const saved = localStorage.getItem('shams_store_config_v1');
+      const saved = localStorage.getItem('shams_nomsen_config_v2');
       return saved ? { ...DEFAULT_CONFIG, ...JSON.parse(saved) } : DEFAULT_CONFIG;
     } catch {
       return DEFAULT_CONFIG;
     }
   });
+  const [syncStatus, setSyncStatus] = useState('conectando');
+  const skipNextSnapshotRef = useRef(false);
 
   const [enteredStore, setEnteredStore] = useState(!config.introEnabled);
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [selectedSize, setSelectedSize] = useState('');
   const [activeImageIdx, setActiveImageIdx] = useState(0);
 
   // Auth & CEO states
@@ -168,14 +300,59 @@ export default function App() {
   const [showPromoPopup, setShowPromoPopup] = useState(false);
   const popupTriggeredRef = useRef(false);
 
-  // Save config changes to localStorage
+  // Escuchar cambios en tiempo real desde Firestore para todos los dispositivos
+  useEffect(() => {
+    const unsubscribe = onSnapshot(
+      storeConfigDocRef,
+      (snap) => {
+        if (snap.exists()) {
+          const remoteData = snap.data();
+          skipNextSnapshotRef.current = true;
+          setConfig((prev) => ({
+            ...DEFAULT_CONFIG,
+            ...prev,
+            ...remoteData,
+            colors: {
+              ...DEFAULT_CONFIG.colors,
+              ...(prev.colors || {}),
+              ...(remoteData.colors || {})
+            },
+            products: Array.isArray(remoteData.products) && remoteData.products.length > 0
+              ? remoteData.products
+              : prev.products
+          }));
+        }
+        setSyncStatus('sincronizado');
+      },
+      (err) => {
+        console.warn('Firestore snapshot error:', err);
+        setSyncStatus('local');
+      }
+    );
+    return () => unsubscribe();
+  }, []);
+
+  // Guardar cambios en localStorage y en Firestore cuando edita el CEO
   useEffect(() => {
     try {
-      localStorage.setItem('shams_store_config_v1', JSON.stringify(config));
+      localStorage.setItem('shams_nomsen_config_v2', JSON.stringify(config));
     } catch (e) {
-      console.warn('No se pudo guardar en localStorage (posible archivo muy grande):', e);
+      console.warn('No se pudo guardar en localStorage:', e);
     }
-  }, [config]);
+    if (skipNextSnapshotRef.current) {
+      skipNextSnapshotRef.current = false;
+      return;
+    }
+    if (isCeo) {
+      setSyncStatus('guardando');
+      setDoc(storeConfigDocRef, config, { merge: true })
+        .then(() => setSyncStatus('sincronizado'))
+        .catch((err) => {
+          console.error('Error guardando en Firestore:', err);
+          setSyncStatus('error');
+        });
+    }
+  }, [config, isCeo]);
 
   // Trigger promo popup 27 seconds after entering the store
   useEffect(() => {
@@ -210,19 +387,39 @@ export default function App() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (ev) => {
-      callback(ev.target.result);
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 900;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const compressedUrl = canvas.toDataURL('image/jpeg', 0.78);
+        callback(compressedUrl);
+      };
+      img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
   };
 
   const openProductModal = (product) => {
     setSelectedProduct(product);
-    setSelectedSize(product.sizes?.[0] || 'U');
     setActiveImageIdx(0);
   };
 
-  const addToCart = (product, size) => {
-    const chosenSize = size || product.sizes?.[0] || 'U';
+  const addToCart = (product) => {
+    const chosenSize = product.sizeLabel || 'Oversize XL';
     setCart((prev) => {
       const existingIdx = prev.findIndex(
         (item) => item.id === product.id && item.size === chosenSize
@@ -239,6 +436,7 @@ export default function App() {
           name: product.name,
           price: Number(product.price),
           size: chosenSize,
+          material: product.materialLabel || '100% Algodon',
           image: product.images?.[0] || '',
           qty: 1
         }
@@ -268,13 +466,18 @@ export default function App() {
     const cleanPhone = String(config.whatsappNumber).replace(/\D/g, '');
     const lines = cart.map(
       (item, i) =>
-        `${i + 1}. *${item.name}* | Talle: *${item.size}* | Cant: ${item.qty} — $${(
+        `${i + 1}. *${item.name}* | Talle: *${item.size}* (${item.material}) | Cant: ${item.qty} — $${(
           item.price * item.qty
         ).toLocaleString('es-AR')}`
     );
-    const fullMessage = `${config.whatsappIntroText}\n\n${lines.join(
-      '\n'
-    )}\n\n*TOTAL: $${cartTotal.toLocaleString('es-AR')}*`;
+    const fullMessage = `${config.whatsappIntroText}
+
+${lines.join(
+      '
+'
+    )}
+
+*TOTAL: $${cartTotal.toLocaleString('es-AR')}*`;
     const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(fullMessage)}`;
     window.open(url, '_blank');
   };
@@ -284,10 +487,14 @@ export default function App() {
   const featuredProduct =
     config.products.find((p) => p.id === config.featuredProductId) || config.products[0];
 
+  const pairedProduct = selectedProduct?.pairedWithId
+    ? config.products.find((p) => p.id === selectedProduct.pairedWithId)
+    : null;
+
   const { colors } = config;
 
   // =========================================================================
-  // 1. INTRO SCREEN (GAME STYLE)
+  // 1. INTRO SCREEN (GAME STYLE) — SHAMS + NOMSEN + LOGO
   // =========================================================================
   if (!enteredStore && config.introEnabled) {
     return (
@@ -303,7 +510,7 @@ export default function App() {
             className="absolute inset-0 w-full h-full object-cover opacity-75"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/60" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/65" />
 
         {/* Scanlines retro game texture */}
         <div
@@ -315,21 +522,29 @@ export default function App() {
         />
 
         <div className="relative z-10 flex flex-col items-center text-center px-6 max-w-xl">
-          <div className="text-xs tracking-[0.35em] uppercase text-white/75 mb-4 font-mono border border-white/25 px-3 py-1 backdrop-blur-sm">
+          <div className="text-xs tracking-[0.35em] uppercase text-white/80 mb-5 font-mono border border-white/25 px-3 py-1 backdrop-blur-sm">
             {config.introSubtitle}
           </div>
 
-          {config.logoUrl ? (
+          {config.logoUrl && (
             <img
               src={config.logoUrl}
-              alt={config.brandName}
-              className="h-24 md:h-32 object-contain mb-8 drop-shadow-[0_0_25px_rgba(255,255,255,0.35)]"
+              alt={`${config.brandName} ${config.brandSecondLine}`}
+              className="h-20 md:h-24 object-contain mb-4 drop-shadow-[0_0_25px_rgba(255,255,255,0.4)]"
             />
-          ) : (
-            <h1 className="text-6xl md:text-8xl font-black tracking-tighter uppercase mb-8 drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
+          )}
+
+          {/* SHAMS arriba y Nomsen abajo con la misma tipografía */}
+          <div className="mb-8 drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">
+            <h1 className="text-6xl md:text-8xl font-black tracking-tighter uppercase leading-[0.88]">
               {config.brandName}
             </h1>
-          )}
+            {config.brandSecondLine && (
+              <div className="text-5xl md:text-7xl font-black tracking-tighter uppercase leading-[0.95] mt-1">
+                {config.brandSecondLine}
+              </div>
+            )}
+          </div>
 
           <button
             onClick={handleEnterStore}
@@ -339,8 +554,8 @@ export default function App() {
             <span>{config.introButtonText}</span>
           </button>
 
-          <p className="mt-6 text-[11px] font-mono tracking-widest text-white/50 uppercase animate-pulse">
-            [ PRESS START TO ENTER DROP ]
+          <p className="mt-6 text-[11px] font-mono tracking-widest text-white/55 uppercase animate-pulse">
+            [ PRESS START — DO THE KNOWLEDGE ]
           </p>
         </div>
       </div>
@@ -373,19 +588,22 @@ export default function App() {
         style={{ backgroundColor: `${colors.bgPrimary}dd` }}
         className="sticky top-0 z-30 backdrop-blur-md border-b border-white/10 px-4 md:px-10 py-3.5 flex items-center justify-between"
       >
-        <div className="flex items-center gap-4">
-          {config.logoUrl ? (
-            <img src={config.logoUrl} alt={config.brandName} className="h-9 object-contain" />
-          ) : (
-            <span className="text-2xl md:text-3xl font-black tracking-tighter uppercase">
-              {config.brandName}
-            </span>
+        <div className="flex items-center gap-3.5">
+          {config.logoUrl && (
+            <img
+              src={config.logoUrl}
+              alt={config.brandName}
+              className="h-9 w-9 object-contain"
+            />
           )}
+          <span className="text-xl md:text-2xl font-black tracking-tighter uppercase">
+            {config.brandName} {config.brandSecondLine}
+          </span>
           <span
             style={{ color: colors.textSecondary }}
-            className="hidden sm:inline-block text-[11px] font-mono tracking-widest uppercase border-l border-white/15 pl-4"
+            className="hidden sm:inline-block text-[11px] font-mono tracking-widest uppercase border-l border-white/15 pl-3.5"
           >
-            OFFICIAL DROP
+            DO THE KNOWLEDGE
           </span>
         </div>
 
@@ -444,7 +662,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* HERO SECTION (VIDEO + BRAND ANNOUNCEMENT) */}
+      {/* HERO SECTION (VIDEO + SHAMS NOMSEN / DO THE KNOWLEDGE) */}
       <section className="relative w-full h-[78vh] md:h-[85vh] flex items-end overflow-hidden border-b border-white/10">
         {config.heroVideoUrl && (
           <video
@@ -473,7 +691,7 @@ export default function App() {
           </h1>
           <p
             style={{ color: colors.textSecondary }}
-            className="mt-4 text-sm md:text-base font-mono uppercase tracking-widest max-w-xl"
+            className="mt-4 text-base md:text-xl font-mono uppercase tracking-[0.25em] max-w-xl"
           >
             {config.heroSubtitle}
           </p>
@@ -483,13 +701,13 @@ export default function App() {
               style={{ backgroundColor: colors.accent, color: colors.accentText }}
               className="px-7 py-3.5 font-black text-xs uppercase tracking-[0.2em] hover:opacity-90 transition"
             >
-              VER NUEVO DROP
+              VER NUEVO LANZAMIENTO
             </a>
           </div>
         </div>
       </section>
 
-      {/* DROP COLLECTION SECTION (EDITORIAL GRID INSPIRED BY REFERENCE) */}
+      {/* NUEVO LANZAMIENTO SECTION (9 REMERAS + 4 GORRAS CON IMÁGENES SIN DEFORMACIÓN) */}
       <section
         id="drop-section"
         style={{ backgroundColor: colors.bgSecondary }}
@@ -512,44 +730,46 @@ export default function App() {
               style={{ color: colors.textSecondary }}
               className="text-xs font-mono uppercase tracking-widest"
             >
-              [ TOCÁ CUALQUIER PRENDA PARA VER DETALLES Y TALLES ]
+              [ TOCÁ CUALQUIER PRENDA PARA VER DETALLES Y SET A JUEGO ]
             </div>
           </div>
 
           {/* FEATURED LARGE CARD + SMALLER DROP ITEMS GRID */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
             {/* Large Featured Product Card (Left 5 cols) */}
             {featuredProduct && (
               <div
                 onClick={() => openProductModal(featuredProduct)}
                 style={{ backgroundColor: colors.cardBg }}
-                className="lg:col-span-5 group relative overflow-hidden border border-white/10 cursor-pointer flex flex-col justify-between min-h-[460px]"
+                className="lg:col-span-5 group relative overflow-hidden border border-white/10 cursor-pointer flex flex-col justify-between min-h-[480px]"
               >
-                <img
-                  src={featuredProduct.images?.[0]}
-                  alt={featuredProduct.name}
-                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
+                <div className="relative w-full h-full min-h-[480px] bg-black flex items-center justify-center overflow-hidden">
+                  <img
+                    src={featuredProduct.images?.[0]}
+                    alt={featuredProduct.name}
+                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent pointer-events-none" />
 
-                <div className="relative z-10 p-5 flex justify-between items-start">
+                <div className="absolute top-0 left-0 right-0 z-10 p-5 flex justify-between items-start">
                   <span
                     style={{ backgroundColor: colors.accent, color: colors.accentText }}
                     className="px-2.5 py-1 text-[10px] font-black uppercase tracking-widest"
                   >
-                    {featuredProduct.tag || 'FEATURED'}
+                    {featuredProduct.tag || 'DESTACADO'}
                   </span>
-                  <span className="bg-black/60 backdrop-blur-sm border border-white/20 px-2.5 py-1 text-[10px] font-mono uppercase">
+                  <span className="bg-black/75 backdrop-blur-sm border border-white/20 px-2.5 py-1 text-[10px] font-mono uppercase">
                     VER PRENDA +
                   </span>
                 </div>
 
-                <div className="relative z-10 p-6">
-                  <h3 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-white">
+                <div className="absolute bottom-0 left-0 right-0 z-10 p-6">
+                  <h3 className="text-2xl md:text-3xl font-black uppercase tracking-tight text-white">
                     {featuredProduct.name}
                   </h3>
-                  <p className="text-white/75 text-xs mt-1 line-clamp-2">
-                    {featuredProduct.description}
+                  <p className="text-white/75 text-xs font-mono mt-1">
+                    {featuredProduct.sizeLabel || 'Oversize XL'} • {featuredProduct.materialLabel || '100% Algodon'}
                   </p>
                   <div className="mt-4 flex items-center justify-between">
                     <span className="text-2xl font-black font-mono text-white">
@@ -559,36 +779,36 @@ export default function App() {
                       style={{ backgroundColor: colors.accent, color: colors.accentText }}
                       className="px-4 py-2 text-xs font-black uppercase tracking-wider"
                     >
-                      ELEGIR TALLE
+                      VER DETALLE
                     </span>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* Grid of All Products (Right 7 cols) */}
+            {/* Right 7 cols: First 6 items */}
             <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-4 md:gap-5">
-              {config.products.map((product) => (
+              {config.products.slice(0, 6).map((product) => (
                 <div
                   key={product.id}
                   onClick={() => openProductModal(product)}
                   style={{ backgroundColor: colors.cardBg }}
                   className="group border border-white/10 overflow-hidden cursor-pointer flex flex-col justify-between hover:border-white/40 transition"
                 >
-                  <div className="relative aspect-[3/4] overflow-hidden bg-black/30">
+                  <div className="relative aspect-[3/4] overflow-hidden bg-black/40 flex items-center justify-center">
                     <img
                       src={product.images?.[0]}
                       alt={product.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                     />
                     {product.tag && (
-                      <span className="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-sm text-white px-2 py-0.5 text-[9px] font-mono uppercase tracking-widest border border-white/15">
+                      <span className="absolute top-2.5 left-2.5 bg-black/80 backdrop-blur-sm text-white px-2 py-0.5 text-[9px] font-mono uppercase tracking-widest border border-white/15">
                         {product.tag}
                       </span>
                     )}
                   </div>
                   <div className="p-3.5">
-                    <h4 className="font-black text-xs md:text-sm uppercase tracking-tight truncate">
+                    <h4 className="font-black text-xs uppercase tracking-tight truncate">
                       {product.name}
                     </h4>
                     <div className="mt-1.5 flex items-center justify-between">
@@ -607,10 +827,53 @@ export default function App() {
               ))}
             </div>
           </div>
+
+          {/* Remaining items in full-width clean grid (all 13 items accessible) */}
+          {config.products.length > 6 && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">
+              {config.products.slice(6).map((product) => (
+                <div
+                  key={product.id}
+                  onClick={() => openProductModal(product)}
+                  style={{ backgroundColor: colors.cardBg }}
+                  className="group border border-white/10 overflow-hidden cursor-pointer flex flex-col justify-between hover:border-white/40 transition"
+                >
+                  <div className="relative aspect-[3/4] overflow-hidden bg-black/40 flex items-center justify-center">
+                    <img
+                      src={product.images?.[0]}
+                      alt={product.name}
+                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                    />
+                    {product.tag && (
+                      <span className="absolute top-2 left-2 bg-black/80 backdrop-blur-sm text-white px-1.5 py-0.5 text-[8px] font-mono uppercase tracking-widest border border-white/15">
+                        {product.tag}
+                      </span>
+                    )}
+                  </div>
+                  <div className="p-3">
+                    <h4 className="font-black text-[11px] uppercase tracking-tight truncate">
+                      {product.name}
+                    </h4>
+                    <div className="mt-1 flex items-center justify-between">
+                      <span
+                        style={{ color: colors.textSecondary }}
+                        className="font-mono text-[11px] font-bold"
+                      >
+                        {formatPrice(product.price)}
+                      </span>
+                      <span className="text-[9px] font-mono uppercase underline opacity-75">
+                        VER
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* LOOKBOOK VIDEO + MODEL GALLERY SECTION */}
+      {/* LOOKBOOK VIDEO + DO THE KNOWLEDGE MODEL GALLERY SECTION */}
       <section
         style={{ backgroundColor: colors.bgPrimary }}
         className="py-14 md:py-20 px-4 md:px-10 border-b border-white/10"
@@ -634,24 +897,24 @@ export default function App() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
               <div className="absolute bottom-5 left-5 font-mono text-xs uppercase tracking-[0.25em] bg-black/60 px-3 py-1.5 border border-white/20">
-                {config.brandName} // CAMPAIGN FILM
+                {config.brandName} {config.brandSecondLine} // CAMPAIGN FILM
               </div>
             </div>
           )}
 
-          {/* Models Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {/* Models Grid — Exact aspect ratio without distortion */}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-5">
             {config.lookbookImages.map((imgUrl, idx) => (
               <div
                 key={idx}
-                className="relative aspect-[3/4] overflow-hidden border border-white/10 group"
+                className="relative aspect-[3/4] overflow-hidden border border-white/10 bg-black/50 group flex items-center justify-center"
               >
                 <img
                   src={imgUrl}
-                  alt={`Lookbook ${idx + 1}`}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  alt={`Do The Knowledge ${idx + 1}`}
+                  className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute bottom-2.5 right-2.5 bg-black/70 px-2 py-0.5 text-[10px] font-mono">
+                <div className="absolute bottom-2.5 right-2.5 bg-black/75 px-2 py-0.5 text-[10px] font-mono border border-white/15">
                   LOOK 0{idx + 1}
                 </div>
               </div>
@@ -668,7 +931,7 @@ export default function App() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           <div>
             <div className="text-2xl font-black tracking-tighter uppercase font-sans mb-2">
-              {config.brandName}
+              {config.brandName} {config.brandSecondLine}
             </div>
             <p style={{ color: colors.textSecondary }}>{config.footerTagline}</p>
             <p style={{ color: colors.textSecondary }} className="mt-1">
@@ -710,29 +973,29 @@ export default function App() {
       </footer>
 
       {/* ===================================================================== */}
-      {/* PRODUCT DETAIL MODAL                                                  */}
+      {/* PRODUCT DETAIL MODAL (OVERSIZE XL + 100% ALGODON + PAIRED ITEM LINK)  */}
       {/* ===================================================================== */}
       {selectedProduct && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <div
             style={{ backgroundColor: colors.bgSecondary, color: colors.textPrimary }}
             className="relative w-full max-w-4xl border border-white/20 shadow-2xl overflow-hidden my-auto"
           >
             <button
               onClick={() => setSelectedProduct(null)}
-              className="absolute top-4 right-4 z-20 p-2 bg-black/70 text-white hover:bg-white hover:text-black transition cursor-pointer"
+              className="absolute top-4 right-4 z-20 p-2 bg-black/75 text-white hover:bg-white hover:text-black transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="grid grid-cols-1 md:grid-cols-2">
-              {/* Left: Multi-Image Gallery */}
+              {/* Left: Multi-Image Gallery without cropping/distortion */}
               <div className="relative bg-black flex flex-col justify-between">
-                <div className="relative aspect-[4/5] w-full overflow-hidden">
+                <div className="relative aspect-[4/5] w-full overflow-hidden flex items-center justify-center bg-black">
                   <img
                     src={selectedProduct.images?.[activeImageIdx] || selectedProduct.images?.[0]}
                     alt={selectedProduct.name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                   />
                   {selectedProduct.images?.length > 1 && (
                     <>
@@ -742,7 +1005,7 @@ export default function App() {
                             prev === 0 ? selectedProduct.images.length - 1 : prev - 1
                           )
                         }
-                        className="absolute left-3 top-1/2 -translate-y-1/2 p-2 bg-black/65 text-white hover:bg-white hover:text-black transition cursor-pointer"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 p-2 bg-black/70 text-white hover:bg-white hover:text-black transition cursor-pointer"
                       >
                         <ChevronLeft className="w-4 h-4" />
                       </button>
@@ -752,7 +1015,7 @@ export default function App() {
                             prev === selectedProduct.images.length - 1 ? 0 : prev + 1
                           )
                         }
-                        className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-black/65 text-white hover:bg-white hover:text-black transition cursor-pointer"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-black/70 text-white hover:bg-white hover:text-black transition cursor-pointer"
                       >
                         <ChevronRight className="w-4 h-4" />
                       </button>
@@ -762,29 +1025,29 @@ export default function App() {
 
                 {/* Thumbnails */}
                 {selectedProduct.images?.length > 1 && (
-                  <div className="flex gap-2 p-3 bg-black/90 overflow-x-auto">
+                  <div className="flex gap-2 p-3 bg-zinc-950 overflow-x-auto">
                     {selectedProduct.images.map((img, i) => (
                       <button
                         key={i}
                         onClick={() => setActiveImageIdx(i)}
-                        className={`w-14 h-16 shrink-0 border-2 overflow-hidden cursor-pointer ${
+                        className={`w-14 h-16 shrink-0 border-2 overflow-hidden bg-black cursor-pointer ${
                           activeImageIdx === i ? 'border-white' : 'border-transparent opacity-50'
                         }`}
                       >
-                        <img src={img} alt="" className="w-full h-full object-cover" />
+                        <img src={img} alt="" className="w-full h-full object-contain" />
                       </button>
                     ))}
                   </div>
                 )}
               </div>
 
-              {/* Right: Info, Sizes, Shipping & Add to Cart */}
+              {/* Right: Info, Fixed Specs (Oversize XL & 100% Algodon), Paired Set & Add to Cart */}
               <div className="p-6 md:p-8 flex flex-col justify-between">
                 <div>
                   <span className="text-[11px] font-mono uppercase tracking-widest px-2.5 py-1 bg-white/10">
-                    {selectedProduct.tag || config.brandName}
+                    {selectedProduct.tag || `${config.brandName} ${config.brandSecondLine}`}
                   </span>
-                  <h3 className="text-3xl font-black uppercase tracking-tight mt-3">
+                  <h3 className="text-2xl md:text-3xl font-black uppercase tracking-tight mt-3">
                     {selectedProduct.name}
                   </h3>
                   <div className="text-2xl font-mono font-black mt-2">
@@ -798,35 +1061,58 @@ export default function App() {
                     {selectedProduct.description}
                   </p>
 
-                  {/* Size Selector */}
-                  <div className="mt-6">
-                    <label className="block text-xs font-mono uppercase tracking-widest mb-2">
-                      SELECCIONÁ TU TALLE:
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                      {(selectedProduct.sizes || ['S', 'M', 'L', 'XL']).map((sz) => (
-                        <button
-                          key={sz}
-                          onClick={() => setSelectedSize(sz)}
-                          style={
-                            selectedSize === sz
-                              ? { backgroundColor: colors.accent, color: colors.accentText }
-                              : {}
-                          }
-                          className={`px-4 py-2 font-mono text-xs font-bold border transition cursor-pointer ${
-                            selectedSize === sz
-                              ? 'border-white'
-                              : 'border-white/25 hover:border-white'
-                          }`}
-                        >
-                          {sz}
-                        </button>
-                      ))}
+                  {/* Fixed Size & Material Badges */}
+                  <div className="mt-6 grid grid-cols-2 gap-3">
+                    <div className="p-3 bg-black/35 border border-white/15">
+                      <span className="block text-[10px] font-mono uppercase text-white/60">
+                        TALLE ÚNICO
+                      </span>
+                      <span className="text-sm font-black uppercase tracking-wider mt-0.5 block">
+                        {selectedProduct.sizeLabel || 'Oversize XL'}
+                      </span>
+                    </div>
+                    <div className="p-3 bg-black/35 border border-white/15">
+                      <span className="block text-[10px] font-mono uppercase text-white/60">
+                        MATERIAL
+                      </span>
+                      <span className="text-sm font-black uppercase tracking-wider mt-0.5 block">
+                        {selectedProduct.materialLabel || '100% Algodon'}
+                      </span>
                     </div>
                   </div>
 
+                  {/* Paired Matching Item (Remera <-> Gorra) */}
+                  {pairedProduct && (
+                    <div className="mt-5 p-3 bg-white/5 border border-white/20 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <img
+                          src={pairedProduct.images?.[0]}
+                          alt={pairedProduct.name}
+                          className="w-12 h-14 object-contain bg-black shrink-0 border border-white/10"
+                        />
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-mono uppercase text-emerald-400 flex items-center gap-1">
+                            <Layers className="w-3 h-3" /> COMPLETA EL CONJUNTO
+                          </span>
+                          <p className="text-xs font-black uppercase truncate">
+                            {pairedProduct.name}
+                          </p>
+                          <p className="text-[11px] font-mono opacity-75">
+                            {formatPrice(pairedProduct.price)}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => openProductModal(pairedProduct)}
+                        className="px-3 py-1.5 bg-white/15 hover:bg-white hover:text-black text-[10px] font-mono uppercase font-bold shrink-0 transition cursor-pointer"
+                      >
+                        VER
+                      </button>
+                    </div>
+                  )}
+
                   {/* Shipping Conditions */}
-                  <div className="mt-6 p-3.5 bg-black/30 border border-white/10 flex items-start gap-3">
+                  <div className="mt-5 p-3.5 bg-black/30 border border-white/10 flex items-start gap-3">
                     <Truck className="w-5 h-5 shrink-0 mt-0.5 text-emerald-400" />
                     <div className="text-xs leading-relaxed">
                       <span className="font-bold uppercase block mb-0.5">
@@ -840,9 +1126,9 @@ export default function App() {
                 </div>
 
                 <button
-                  onClick={() => addToCart(selectedProduct, selectedSize)}
+                  onClick={() => addToCart(selectedProduct)}
                   style={{ backgroundColor: colors.accent, color: colors.accentText }}
-                  className="mt-8 w-full py-4 font-black text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 hover:opacity-90 transition cursor-pointer"
+                  className="mt-7 w-full py-4 font-black text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 hover:opacity-90 transition cursor-pointer"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   AGREGAR AL CARRITO — {formatPrice(selectedProduct.price)}
@@ -877,7 +1163,7 @@ export default function App() {
 
               {cart.length === 0 ? (
                 <div className="py-20 text-center font-mono text-xs uppercase tracking-widest opacity-60">
-                  Tu carrito está vacío. Explorá el drop para sumar prendas.
+                  Tu carrito está vacío. Explorá el lanzamiento para sumar prendas.
                 </div>
               ) : (
                 <div className="mt-4 space-y-4 max-h-[60vh] overflow-y-auto pr-1">
@@ -889,12 +1175,12 @@ export default function App() {
                       <img
                         src={item.image}
                         alt={item.name}
-                        className="w-16 h-20 object-cover shrink-0"
+                        className="w-16 h-20 object-contain bg-black shrink-0"
                       />
                       <div className="flex-1 min-w-0">
                         <h4 className="font-black text-xs uppercase truncate">{item.name}</h4>
                         <p className="text-[11px] font-mono opacity-75 mt-0.5">
-                          TALLE: <strong>{item.size}</strong>
+                          Talle: <strong>{item.size}</strong> • {item.material}
                         </p>
                         <p className="text-xs font-mono font-bold mt-1">
                           {formatPrice(item.price * item.qty)}
@@ -952,7 +1238,6 @@ export default function App() {
       {showPromoPopup && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
           <div className="relative max-w-md w-full bg-zinc-900 border-2 border-white shadow-[0_0_50px_rgba(0,0,0,0.9)] overflow-hidden">
-            {/* Close X button */}
             <button
               onClick={() => setShowPromoPopup(false)}
               aria-label="Cerrar promoción"
@@ -962,11 +1247,11 @@ export default function App() {
             </button>
 
             {config.popupImageUrl ? (
-              <div className="relative">
+              <div className="relative bg-black">
                 <img
                   src={config.popupImageUrl}
                   alt="Promoción Especial"
-                  className="w-full max-h-[75vh] object-cover"
+                  className="w-full max-h-[75vh] object-contain"
                 />
               </div>
             ) : (
@@ -1054,11 +1339,10 @@ export default function App() {
       {isCeo && ceoDrawerOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex justify-end">
           <div className="w-full max-w-2xl h-full bg-zinc-950 text-white border-l border-white/20 flex flex-col justify-between shadow-2xl">
-            {/* Drawer Header */}
             <div className="p-5 border-b border-white/15 flex items-center justify-between bg-zinc-900">
               <div>
                 <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 block">
-                  SESIÓN ACTIVA: SHAMS (CEO)
+                  SESIÓN ACTIVA: SHAMS NOMSEN (CEO)
                 </span>
                 <h3 className="text-xl font-black uppercase tracking-tight">
                   EDITOR TOTAL DE LA TIENDA
@@ -1067,11 +1351,10 @@ export default function App() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => {
-                    if (window.confirm('¿Restaurar todos los valores originales de fábrica?')) {
+                    if (window.confirm('¿Restaurar todos los valores originales?')) {
                       setConfig(DEFAULT_CONFIG);
                     }
                   }}
-                  title="Restaurar valores por defecto"
                   className="px-2.5 py-1.5 text-[10px] font-mono uppercase border border-white/20 hover:bg-white/10 flex items-center gap-1 cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" /> Reset
@@ -1085,12 +1368,11 @@ export default function App() {
               </div>
             </div>
 
-            {/* Navigation Tabs */}
             <div className="flex overflow-x-auto border-b border-white/15 bg-zinc-900/60 px-3 gap-1 shrink-0">
               {[
                 { id: 'general', label: 'Marca & WhatsApp', icon: Type },
                 { id: 'videos', label: 'Intro & Videos', icon: Video },
-                { id: 'products', label: 'Drop & Prendas', icon: ShoppingBag },
+                { id: 'products', label: 'Prendas & Precios', icon: ShoppingBag },
                 { id: 'lookbook', label: 'Modelos & Redes', icon: ImageIcon },
                 { id: 'popup', label: 'Cartel 27s', icon: Clock },
                 { id: 'colors', label: 'Colores & Fondos', icon: Palette }
@@ -1113,33 +1395,46 @@ export default function App() {
               })}
             </div>
 
-            {/* Tab Content Area */}
             <div className="flex-1 overflow-y-auto p-6 space-y-6 text-sm">
               {/* TAB 1: GENERAL & WHATSAPP */}
               {ceoTab === 'general' && (
                 <div className="space-y-5">
-                  <div>
-                    <label className="block text-xs font-mono uppercase text-white/70 mb-1">
-                      Nombre de la Marca
-                    </label>
-                    <input
-                      type="text"
-                      value={config.brandName}
-                      onChange={(e) => setConfig({ ...config, brandName: e.target.value })}
-                      className="w-full px-3 py-2 bg-white/5 border border-white/20"
-                    />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-mono uppercase text-white/70 mb-1">
+                        Nombre Línea 1 (Intro)
+                      </label>
+                      <input
+                        type="text"
+                        value={config.brandName}
+                        onChange={(e) => setConfig({ ...config, brandName: e.target.value })}
+                        className="w-full px-3 py-2 bg-white/5 border border-white/20"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-mono uppercase text-white/70 mb-1">
+                        Nombre Línea 2 (Intro)
+                      </label>
+                      <input
+                        type="text"
+                        value={config.brandSecondLine}
+                        onChange={(e) =>
+                          setConfig({ ...config, brandSecondLine: e.target.value })
+                        }
+                        className="w-full px-3 py-2 bg-white/5 border border-white/20"
+                      />
+                    </div>
                   </div>
 
                   <div>
                     <label className="block text-xs font-mono uppercase text-white/70 mb-1">
-                      Logo (Subir imagen o pegar URL — vacío usa texto)
+                      Logo (Subir imagen o pegar URL)
                     </label>
                     <div className="flex gap-2">
                       <input
                         type="text"
                         value={config.logoUrl}
                         onChange={(e) => setConfig({ ...config, logoUrl: e.target.value })}
-                        placeholder="https://... o subí archivo"
                         className="flex-1 px-3 py-2 bg-white/5 border border-white/20 text-xs"
                       />
                       <label className="px-3 py-2 bg-white text-black font-bold text-xs uppercase cursor-pointer flex items-center gap-1">
@@ -1160,11 +1455,11 @@ export default function App() {
 
                   <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 space-y-3">
                     <h4 className="font-black text-xs uppercase text-emerald-400">
-                      Configuración de WhatsApp para recibir pedidos
+                      Número de WhatsApp para pedidos
                     </h4>
                     <div>
                       <label className="block text-[11px] font-mono uppercase text-white/70 mb-1">
-                        Número de WhatsApp (con código país, ej: 5491122334455)
+                        Teléfono (con código país, ej: 5491122334455)
                       </label>
                       <input
                         type="text"
@@ -1175,7 +1470,7 @@ export default function App() {
                     </div>
                     <div>
                       <label className="block text-[11px] font-mono uppercase text-white/70 mb-1">
-                        Encabezado del mensaje automático
+                        Texto inicial del mensaje
                       </label>
                       <input
                         type="text"
@@ -1188,30 +1483,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-mono uppercase text-white/70 mb-1">
-                      Tira superior en movimiento (Marquee)
-                    </label>
-                    <input
-                      type="text"
-                      value={config.marqueeText}
-                      onChange={(e) => setConfig({ ...config, marqueeText: e.target.value })}
-                      className="w-full px-3 py-2 bg-white/5 border border-white/20 text-xs"
-                    />
-                  </div>
-
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-mono uppercase text-white/70 mb-1">
-                        Etiqueta Hero
-                      </label>
-                      <input
-                        type="text"
-                        value={config.heroTag}
-                        onChange={(e) => setConfig({ ...config, heroTag: e.target.value })}
-                        className="w-full px-3 py-2 bg-white/5 border border-white/20 text-xs"
-                      />
-                    </div>
                     <div>
                       <label className="block text-xs font-mono uppercase text-white/70 mb-1">
                         Título Principal Hero
@@ -1223,18 +1495,17 @@ export default function App() {
                         className="w-full px-3 py-2 bg-white/5 border border-white/20 text-xs"
                       />
                     </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-mono uppercase text-white/70 mb-1">
-                      Subtítulo Hero
-                    </label>
-                    <input
-                      type="text"
-                      value={config.heroSubtitle}
-                      onChange={(e) => setConfig({ ...config, heroSubtitle: e.target.value })}
-                      className="w-full px-3 py-2 bg-white/5 border border-white/20 text-xs"
-                    />
+                    <div>
+                      <label className="block text-xs font-mono uppercase text-white/70 mb-1">
+                        Subtítulo Hero
+                      </label>
+                      <input
+                        type="text"
+                        value={config.heroSubtitle}
+                        onChange={(e) => setConfig({ ...config, heroSubtitle: e.target.value })}
+                        className="w-full px-3 py-2 bg-white/5 border border-white/20 text-xs"
+                      />
+                    </div>
                   </div>
                 </div>
               )}
@@ -1245,7 +1516,7 @@ export default function App() {
                   <div className="p-4 border border-white/15 bg-white/5 space-y-4">
                     <div className="flex items-center justify-between">
                       <h4 className="font-black uppercase text-xs">
-                        1. Pantalla Intro tipo Videojuego (10s)
+                        1. Pantalla Intro (Antes de Comenzar)
                       </h4>
                       <label className="flex items-center gap-2 text-xs font-mono cursor-pointer">
                         <input
@@ -1258,70 +1529,31 @@ export default function App() {
                         Activada
                       </label>
                     </div>
-
-                    <div>
-                      <label className="block text-[11px] font-mono uppercase text-white/70 mb-1">
-                        Video de Intro (Link MP4 o subir desde tu equipo)
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={config.introVideoUrl}
+                        onChange={(e) => setConfig({ ...config, introVideoUrl: e.target.value })}
+                        className="flex-1 px-3 py-2 bg-black/50 border border-white/20 text-xs"
+                      />
+                      <label className="px-3 py-2 bg-white text-black font-bold text-xs uppercase cursor-pointer flex items-center gap-1">
+                        <Upload className="w-3.5 h-3.5" /> Video
+                        <input
+                          type="file"
+                          accept="video/*"
+                          className="hidden"
+                          onChange={(e) =>
+                            handleFileUpload(e.target.files?.[0], (url) =>
+                              setConfig({ ...config, introVideoUrl: url })
+                            )
+                          }
+                        />
                       </label>
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={config.introVideoUrl}
-                          onChange={(e) =>
-                            setConfig({ ...config, introVideoUrl: e.target.value })
-                          }
-                          className="flex-1 px-3 py-2 bg-black/50 border border-white/20 text-xs"
-                        />
-                        <label className="px-3 py-2 bg-white text-black font-bold text-xs uppercase cursor-pointer flex items-center gap-1">
-                          <Upload className="w-3.5 h-3.5" /> Video
-                          <input
-                            type="file"
-                            accept="video/*"
-                            className="hidden"
-                            onChange={(e) =>
-                              handleFileUpload(e.target.files?.[0], (url) =>
-                                setConfig({ ...config, introVideoUrl: url })
-                              )
-                            }
-                          />
-                        </label>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-mono uppercase text-white/70 mb-1">
-                          Texto Botón Intro
-                        </label>
-                        <input
-                          type="text"
-                          value={config.introButtonText}
-                          onChange={(e) =>
-                            setConfig({ ...config, introButtonText: e.target.value })
-                          }
-                          className="w-full px-3 py-2 bg-black/50 border border-white/20 text-xs"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-mono uppercase text-white/70 mb-1">
-                          Subtítulo Superior Intro
-                        </label>
-                        <input
-                          type="text"
-                          value={config.introSubtitle}
-                          onChange={(e) =>
-                            setConfig({ ...config, introSubtitle: e.target.value })
-                          }
-                          className="w-full px-3 py-2 bg-black/50 border border-white/20 text-xs"
-                        />
-                      </div>
                     </div>
                   </div>
 
                   <div className="p-4 border border-white/15 bg-white/5 space-y-3">
-                    <h4 className="font-black uppercase text-xs">
-                      2. Video Principal de Portada (Al entrar a la tienda)
-                    </h4>
+                    <h4 className="font-black uppercase text-xs">2. Video Principal Hero</h4>
                     <div className="flex gap-2">
                       <input
                         type="text"
@@ -1347,7 +1579,7 @@ export default function App() {
 
                   <div className="p-4 border border-white/15 bg-white/5 space-y-3">
                     <h4 className="font-black uppercase text-xs">
-                      3. Video Inferior (Sección Lookbook / Modelos)
+                      3. Video Sección DO THE KNOWLEDGE
                     </h4>
                     <div className="flex gap-2">
                       <input
@@ -1382,7 +1614,7 @@ export default function App() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] font-mono uppercase text-white/70 mb-1">
-                        Título Sección Drop
+                        Título Sección Productos
                       </label>
                       <input
                         type="text"
@@ -1413,36 +1645,15 @@ export default function App() {
                     </div>
                   </div>
 
-                  <button
-                    onClick={() => {
-                      const newProd = {
-                        id: `prod-${Date.now()}`,
-                        name: 'NUEVA PRENDA DROP',
-                        price: 55000,
-                        tag: 'NEW',
-                        description: 'Descripción detallada de la prenda, tela y calce.',
-                        shippingInfo: 'Envíos a toda Argentina.',
-                        sizes: ['S', 'M', 'L', 'XL'],
-                        images: [
-                          'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80'
-                        ]
-                      };
-                      setConfig({ ...config, products: [newProd, ...config.products] });
-                    }}
-                    className="w-full py-3 bg-emerald-500 text-black font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-emerald-400 cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" /> AGREGAR NUEVA PRENDA AL DROP
-                  </button>
-
                   <div className="space-y-5">
                     {config.products.map((prod, pIdx) => (
                       <div
                         key={prod.id}
-                        className="p-4 border border-white/20 bg-white/5 space-y-3 relative"
+                        className="p-4 border border-white/20 bg-white/5 space-y-3"
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-mono text-emerald-400 font-bold">
-                            PRENDA #{pIdx + 1}
+                            #{pIdx + 1} — {prod.name}
                           </span>
                           <button
                             onClick={() => {
@@ -1491,133 +1702,33 @@ export default function App() {
                         <div className="grid grid-cols-2 gap-3">
                           <div>
                             <label className="block text-[10px] font-mono uppercase text-white/60">
-                              Talles (separados por coma)
+                              Talle
                             </label>
                             <input
                               type="text"
-                              value={(prod.sizes || []).join(', ')}
+                              value={prod.sizeLabel || 'Oversize XL'}
                               onChange={(e) => {
                                 const updated = [...config.products];
-                                updated[pIdx] = {
-                                  ...prod,
-                                  sizes: e.target.value
-                                    .split(',')
-                                    .map((s) => s.trim())
-                                    .filter(Boolean)
-                                };
-                                setConfig({ ...config, products: updated });
-                              }}
-                              className="w-full px-2.5 py-1.5 bg-black/50 border border-white/20 text-xs font-mono"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[10px] font-mono uppercase text-white/60">
-                              Etiqueta (ej: NEW / LIMITED)
-                            </label>
-                            <input
-                              type="text"
-                              value={prod.tag || ''}
-                              onChange={(e) => {
-                                const updated = [...config.products];
-                                updated[pIdx] = { ...prod, tag: e.target.value };
+                                updated[pIdx] = { ...prod, sizeLabel: e.target.value };
                                 setConfig({ ...config, products: updated });
                               }}
                               className="w-full px-2.5 py-1.5 bg-black/50 border border-white/20 text-xs"
                             />
                           </div>
-                        </div>
-
-                        <div>
-                          <label className="block text-[10px] font-mono uppercase text-white/60">
-                            Descripción de la prenda
-                          </label>
-                          <textarea
-                            rows={2}
-                            value={prod.description}
-                            onChange={(e) => {
-                              const updated = [...config.products];
-                              updated[pIdx] = { ...prod, description: e.target.value };
-                              setConfig({ ...config, products: updated });
-                            }}
-                            className="w-full px-2.5 py-1.5 bg-black/50 border border-white/20 text-xs"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-[10px] font-mono uppercase text-white/60">
-                            Condiciones de Envío (Modal)
-                          </label>
-                          <input
-                            type="text"
-                            value={prod.shippingInfo}
-                            onChange={(e) => {
-                              const updated = [...config.products];
-                              updated[pIdx] = { ...prod, shippingInfo: e.target.value };
-                              setConfig({ ...config, products: updated });
-                            }}
-                            className="w-full px-2.5 py-1.5 bg-black/50 border border-white/20 text-xs"
-                          />
-                        </div>
-
-                        {/* Product Images Gallery Editor */}
-                        <div>
-                          <div className="flex items-center justify-between mb-1.5">
-                            <label className="text-[10px] font-mono uppercase text-white/60">
-                              Fotos de la prenda ({prod.images?.length || 0})
+                          <div>
+                            <label className="block text-[10px] font-mono uppercase text-white/60">
+                              Material
                             </label>
-                            <label className="px-2 py-1 bg-white text-black text-[10px] font-bold uppercase cursor-pointer flex items-center gap-1">
-                              <Plus className="w-3 h-3" /> Subir Foto
-                              <input
-                                type="file"
-                                accept="image/*"
-                                className="hidden"
-                                onChange={(e) =>
-                                  handleFileUpload(e.target.files?.[0], (url) => {
-                                    const updated = [...config.products];
-                                    updated[pIdx] = {
-                                      ...prod,
-                                      images: [...(prod.images || []), url]
-                                    };
-                                    setConfig({ ...config, products: updated });
-                                  })
-                                }
-                              />
-                            </label>
-                          </div>
-
-                          <div className="space-y-1.5">
-                            {(prod.images || []).map((imgUrl, imgIdx) => (
-                              <div key={imgIdx} className="flex items-center gap-2">
-                                <img
-                                  src={imgUrl}
-                                  alt=""
-                                  className="w-8 h-8 object-cover border border-white/20 shrink-0"
-                                />
-                                <input
-                                  type="text"
-                                  value={imgUrl}
-                                  onChange={(e) => {
-                                    const updated = [...config.products];
-                                    const imgs = [...prod.images];
-                                    imgs[imgIdx] = e.target.value;
-                                    updated[pIdx] = { ...prod, images: imgs };
-                                    setConfig({ ...config, products: updated });
-                                  }}
-                                  className="flex-1 px-2 py-1 bg-black/50 border border-white/20 text-[11px]"
-                                />
-                                <button
-                                  onClick={() => {
-                                    const updated = [...config.products];
-                                    const imgs = prod.images.filter((_, idx) => idx !== imgIdx);
-                                    updated[pIdx] = { ...prod, images: imgs };
-                                    setConfig({ ...config, products: updated });
-                                  }}
-                                  className="p-1 text-red-400 hover:bg-red-500/10 cursor-pointer"
-                                >
-                                  <X className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            ))}
+                            <input
+                              type="text"
+                              value={prod.materialLabel || '100% Algodon'}
+                              onChange={(e) => {
+                                const updated = [...config.products];
+                                updated[pIdx] = { ...prod, materialLabel: e.target.value };
+                                setConfig({ ...config, products: updated });
+                              }}
+                              className="w-full px-2.5 py-1.5 bg-black/50 border border-white/20 text-xs"
+                            />
                           </div>
                         </div>
                       </div>
@@ -1640,59 +1751,6 @@ export default function App() {
                       className="w-full px-3 py-2 bg-white/5 border border-white/20 text-xs"
                     />
                   </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="text-xs font-mono uppercase text-white/70">
-                        Fotos de Modelos del Drop
-                      </label>
-                      <label className="px-3 py-1.5 bg-white text-black font-bold text-xs uppercase cursor-pointer flex items-center gap-1">
-                        <Plus className="w-3.5 h-3.5" /> Agregar Foto
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) =>
-                            handleFileUpload(e.target.files?.[0], (url) =>
-                              setConfig({
-                                ...config,
-                                lookbookImages: [...config.lookbookImages, url]
-                              })
-                            )
-                          }
-                        />
-                      </label>
-                    </div>
-                    <div className="space-y-2">
-                      {config.lookbookImages.map((img, i) => (
-                        <div key={i} className="flex items-center gap-2">
-                          <img src={img} alt="" className="w-10 h-12 object-cover shrink-0" />
-                          <input
-                            type="text"
-                            value={img}
-                            onChange={(e) => {
-                              const updated = [...config.lookbookImages];
-                              updated[i] = e.target.value;
-                              setConfig({ ...config, lookbookImages: updated });
-                            }}
-                            className="flex-1 px-2.5 py-1.5 bg-white/5 border border-white/20 text-xs"
-                          />
-                          <button
-                            onClick={() =>
-                              setConfig({
-                                ...config,
-                                lookbookImages: config.lookbookImages.filter((_, idx) => idx !== i)
-                              })
-                            }
-                            className="p-1.5 text-red-400 cursor-pointer"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
                   <div className="pt-4 border-t border-white/15 space-y-3">
                     <h4 className="font-black text-xs uppercase">Redes Sociales & Contacto</h4>
                     <div>
@@ -1717,28 +1775,6 @@ export default function App() {
                         className="w-full px-3 py-2 bg-white/5 border border-white/20 text-xs"
                       />
                     </div>
-                    <div>
-                      <label className="block text-[11px] font-mono text-white/70 mb-1">
-                        Email de Contacto
-                      </label>
-                      <input
-                        type="text"
-                        value={config.contactEmail}
-                        onChange={(e) => setConfig({ ...config, contactEmail: e.target.value })}
-                        className="w-full px-3 py-2 bg-white/5 border border-white/20 text-xs"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-mono text-white/70 mb-1">
-                        Texto Pie de Página
-                      </label>
-                      <input
-                        type="text"
-                        value={config.footerTagline}
-                        onChange={(e) => setConfig({ ...config, footerTagline: e.target.value })}
-                        className="w-full px-3 py-2 bg-white/5 border border-white/20 text-xs"
-                      />
-                    </div>
                   </div>
                 </div>
               )}
@@ -1749,7 +1785,7 @@ export default function App() {
                   <div className="flex items-center justify-between p-4 bg-white/5 border border-white/15">
                     <div>
                       <h4 className="font-black uppercase text-xs">
-                        Cartel Promocional Emergente
+                        Cartel Promocional Emergente (27s)
                       </h4>
                       <p className="text-xs text-white/60 mt-0.5">
                         Aparece automáticamente con una X para cerrarlo.
@@ -1766,62 +1802,11 @@ export default function App() {
                       Activo
                     </label>
                   </div>
-
-                  <div>
-                    <label className="block text-xs font-mono uppercase text-white/70 mb-1">
-                      Segundos hasta que aparece (por defecto: 27)
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      value={config.popupDelaySeconds}
-                      onChange={(e) =>
-                        setConfig({ ...config, popupDelaySeconds: Number(e.target.value) })
-                      }
-                      className="w-32 px-3 py-2 bg-white/5 border border-white/20 font-mono"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-mono uppercase text-white/70 mb-1">
-                      Imagen del Cartel Promocional (ej. 30% OFF en 10 min)
-                    </label>
-                    <div className="flex gap-2 mb-3">
-                      <input
-                        type="text"
-                        value={config.popupImageUrl}
-                        onChange={(e) => setConfig({ ...config, popupImageUrl: e.target.value })}
-                        className="flex-1 px-3 py-2 bg-white/5 border border-white/20 text-xs"
-                      />
-                      <label className="px-3 py-2 bg-white text-black font-bold text-xs uppercase cursor-pointer flex items-center gap-1">
-                        <Upload className="w-3.5 h-3.5" /> Subir Foto
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) =>
-                            handleFileUpload(e.target.files?.[0], (url) =>
-                              setConfig({ ...config, popupImageUrl: url })
-                            )
-                          }
-                        />
-                      </label>
-                    </div>
-
-                    {config.popupImageUrl && (
-                      <img
-                        src={config.popupImageUrl}
-                        alt="Vista previa cartel"
-                        className="w-48 h-60 object-cover border border-white/20"
-                      />
-                    )}
-                  </div>
-
                   <button
                     onClick={() => setShowPromoPopup(true)}
                     className="px-4 py-2.5 bg-white/10 hover:bg-white hover:text-black border border-white/25 text-xs font-mono uppercase flex items-center gap-2 transition cursor-pointer"
                   >
-                    <Eye className="w-4 h-4" /> PROBAR CARTEL AHORA MISMO
+                    <Eye className="w-4 h-4" /> PROBAR CARTEL AHORA
                   </button>
                 </div>
               )}
@@ -1829,49 +1814,45 @@ export default function App() {
               {/* TAB 6: COLORS & BACKGROUNDS */}
               {ceoTab === 'colors' && (
                 <div className="space-y-4">
-                  <p className="text-xs text-white/70 font-mono">
-                    Personalizá todos los colores y fondos de tu tienda en tiempo real:
-                  </p>
                   {[
                     { key: 'bgPrimary', label: 'Fondo Principal de la Página' },
-                    { key: 'bgSecondary', label: 'Fondo Secundario (Sección Drop / Footer)' },
-                    { key: 'cardBg', label: 'Fondo de Tarjetas de Productos' },
-                    { key: 'textPrimary', label: 'Color de Textos Principales' },
-                    { key: 'textSecondary', label: 'Color de Textos Secundarios' },
-                    { key: 'accent', label: 'Color de Botones y Barra Superior' },
-                    { key: 'accentText', label: 'Color de Texto dentro de Botones' }
+                    { key: 'bgSecondary', label: 'Fondo Secundario' },
+                    { key: 'cardBg', label: 'Fondo de Tarjetas' },
+                    { key: 'textPrimary', label: 'Textos Principales' },
+                    { key: 'textSecondary', label: 'Textos Secundarios' },
+                    { key: 'accent', label: 'Botones y Barra Superior' },
+                    { key: 'accentText', label: 'Texto dentro de Botones' }
                   ].map((item) => (
                     <div
                       key={item.key}
                       className="flex items-center justify-between p-3 bg-white/5 border border-white/10"
                     >
                       <span className="text-xs font-mono">{item.label}</span>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono opacity-70">
-                          {config.colors[item.key]}
-                        </span>
-                        <input
-                          type="color"
-                          value={config.colors[item.key]}
-                          onChange={(e) =>
-                            setConfig({
-                              ...config,
-                              colors: { ...config.colors, [item.key]: e.target.value }
-                            })
-                          }
-                          className="w-9 h-9 bg-transparent border-0 cursor-pointer"
-                        />
-                      </div>
+                      <input
+                        type="color"
+                        value={config.colors[item.key]}
+                        onChange={(e) =>
+                          setConfig({
+                            ...config,
+                            colors: { ...config.colors, [item.key]: e.target.value }
+                          })
+                        }
+                        className="w-9 h-9 bg-transparent border-0 cursor-pointer"
+                      />
                     </div>
                   ))}
                 </div>
               )}
             </div>
 
-            {/* Drawer Footer */}
             <div className="p-4 border-t border-white/15 bg-zinc-900 flex items-center justify-between">
               <span className="text-[11px] font-mono text-emerald-400 flex items-center gap-1.5">
-                <Check className="w-4 h-4" /> Cambios guardados automáticamente
+                <Check className="w-4 h-4" />{' '}
+                {syncStatus === 'guardando'
+                  ? 'Guardando en la nube (Firestore)...'
+                  : syncStatus === 'error'
+                  ? 'Revisá reglas de Firestore en Firebase'
+                  : 'Nube activa — visible en todos los dispositivos'}
               </span>
               <button
                 onClick={() => setCeoDrawerOpen(false)}
